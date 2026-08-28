@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR — Hey Phil Invitation</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(135deg,#fff0f5,#f5efff);color:#30252b;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:22px}
+.container{background:#fff;border-radius:18px;padding:20px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(70,35,55,.12)}
+h1{font-size:20px;margin:6px 0}
+p{color:#6b5960}
+.qr{margin:18px 0}
+button, .link-btn{border:0;background:#30252b;color:#fff;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+.link-btn{background:#eee6ea;color:#30252b}
+.actions{display:flex;gap:10px;justify-content:center}
+.small{font-size:13px;color:#8f7b83;margin-top:12px}
+</style>
+</head>
+<body>
+<main class="container">
+  <h1>Download / Share QR for the invitation</h1>
+  <p>Scan or download the QR code below — it links to the invitation page and will stay valid while the site is published.</p>
+
+  <div class="qr" id="qrWrap">
+    <!-- QR image will be inserted here -->
+  </div>
+
+  <div class="actions">
+    <button id="download">Download PNG</button>
+    <button id="copyLink" class="link-btn">Copy Link</button>
+  </div>
+
+  <p class="small">Tip: to send on WhatsApp, download the PNG and attach it to the chat, or paste the link.</p>
+  <p class="small" id="status"></p>
+</main>
+
+<script>
+(async function(){
+  const pageUrl = 'https://shantalleropafadzo569-boop.github.io/hey-phil-invitation/';
+  const size = 400; // px
+  const pngUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(pageUrl)}&format=png`;
+  const svgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(pageUrl)}&format=svg`;
+
+  const qrWrap = document.getElementById('qrWrap');
+  const img = document.createElement('img');
+  img.alt = 'QR code linking to invitation';
+  img.src = pngUrl; // use the PNG source for maximum compatibility
+  img.width = size;
+  img.height = size;
+  img.style.borderRadius = '12px';
+  img.style.boxShadow = '0 6px 18px rgba(0,0,0,.08)';
+  qrWrap.appendChild(img);
+
+  // download button behaviour
+  const downloadBtn = document.getElementById('download');
+  downloadBtn.addEventListener('click', async () => {
+    downloadBtn.disabled = true;
+    downloadBtn.textContent = 'Preparing...';
+    try {
+      // fetch the PNG from the QR API and create a blob so user can download a permanent copy
+      const res = await fetch(pngUrl);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'hey-phil-invitation-qr.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      document.getElementById('status').textContent = 'Downloaded — you can now send the PNG via WhatsApp.';
+    } catch (err) {
+      console.error(err);
+      document.getElementById('status').textContent = 'Download failed — try right-clicking the QR image and "Save image as..."';
+    } finally {
+      downloadBtn.disabled = false;
+      downloadBtn.textContent = 'Download PNG';
+    }
+  });
+
+  // copy link behaviour
+  const copyBtn = document.getElementById('copyLink');
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(pageUrl);
+      document.getElementById('status').textContent = 'Link copied to clipboard! Paste it into WhatsApp to share.';
+    } catch (e) {
+      document.getElementById('status').textContent = 'Could not copy automatically — select the link and copy it:' + pageUrl;
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
