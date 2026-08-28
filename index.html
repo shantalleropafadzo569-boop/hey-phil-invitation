@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Philosopher Janjazi… We Need to Talk 👀❤️</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(135deg,#fff0f5,#f5efff);color:#30252b}
+.card{width:min(570px,100%);background:#fff;border-radius:30px;padding:30px;box-shadow:0 20px 70px rgba(70,35,55,.16);text-align:center}
+.badge{display:inline-block;padding:7px 12px;border-radius:999px;background:#fff1f5;color:#8b5369;font-size:13px;font-weight:700}
+h1{font-size:31px;line-height:1.15;margin:15px 0 7px}.sub{color:#766870;margin:0 0 23px}
+.message{line-height:1.65}.details{text-align:left;background:#fff7fa;border-radius:20px;padding:18px;margin:20px 0}.details p{margin:10px 0}
+em{color:#806a74;font-size:.94em}.buttons{position:relative;height:115px;margin-top:8px}
+button{border:0;border-radius:999px;padding:14px 27px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.10);transition:transform .18s ease,opacity .18s ease,background-color .15s}
+#yes{background:#30252b;color:white;position:absolute;left:50%;top:25px;transform:translateX(-115%) scale(1);transform-origin:center center;z-index:2}
+#no{background:#eee6ea;color:#30252b;position:absolute;left:50%;top:25px;transform:translateX(15%);z-index:1}
+#result{display:none;font-size:21px;font-weight:800;margin-top:8px}
+small{display:block;color:#9a8c93;margin-top:18px}
+
+/* Make the layout a bit friendlier on small screens */
+@media (max-width:420px){
+  .card{padding:20px;border-radius:22px}
+  .buttons{height:140px}
+  button{padding:12px 20px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="badge">A very important matter 👀</div>
+<h1>Philosopher Janjazi…<br>We Need to Talk 👀❤️</h1>
+<p class="sub">Hey you… don't panic. 😂</p>
+
+<div class="message">
+You're finally finishing your exams on <strong>11 September</strong>, and after all that studying,
+stress and disappearing into your books, I think you deserve a proper little break.
+<br><br>
+So… I've decided to do something about it. 😌
+<br><br>
+<strong>I'm taking you on a movie date. 🎬❤️</strong>
+</div>
+
+<div class="details">
+<p>📅 <strong>Date:</strong> Saturday, 12 September 2026<br>
+<em>(for now… unless something comes up 👀 — then we'll negotiate like civilized people 😂❤️)</em></p>
+<p>📍 <strong>Venue:</strong> Arcades Mall</p>
+<p>🎬 <strong>Movie:</strong> TBD 🍿</p>
+<p>👕 <strong>Dress code:</strong> Anything warm, comfortable and nice — looking good is encouraged, obviously. 🤭</p>
+<p>💳 <strong>Bill:</strong> Don't worry about it. <strong>This one is on me.</strong> ❤️</p>
+</div>
+
+<div class="message">
+And please don't forget your <strong>iPhone 14 Pro Max</strong> for pictures. Obviously. 😂
+We are NOT letting this XR handle the whole photoshoot. 😭
+<br><br>
+I'm telling you early so you have enough time to look <strong>GOOD</strong>.
+I expect results, Philosopher. 😂👀❤️
+<br><br>
+You've worked hard, so I think it's time we forget about exams for a few hours and just enjoy ourselves.
+<br><br>
+Good movie. Good food. Good company. And maybe a little bit of trouble…
+depending on how well you behave. 😏
+<br><br>
+So clear your schedule, handsome.
+<br><br>
+<strong>Your attendance is highly requested. 😂❤️</strong>
+<br><br>
+And since this is my first time inviting you like this, please try to act excited.
+I'll be watching. 👀
+</div>
+
+<h2>So… are you coming? 👀</h2>
+<div class="buttons" id="arena" aria-hidden="false">
+<button id="yes" aria-pressed="false">YES ❤️</button>
+<button id="no" aria-disabled="false">NO 🙄</button>
+</div>
+<div id="result" role="status" aria-live="polite">Good choice. I knew you'd say yes. 😌❤️</div>
+<small>Made with love… and absolutely no option to say no. 😂</small>
+</main>
+<script>
+/*
+ Behavior:
+ - The YES button slowly and smoothly grows and shrinks in a loop.
+ - When YES grows beyond a threshold it visually overlaps and disables pointer events on the NO button.
+ - Clicking YES stops the animation and reveals the result.
+ - This replaces the previous "move the NO button" behavior so NO becomes unclickable because YES grows.
+*/
+
+const arena = document.getElementById('arena');
+const yes = document.getElementById('yes');
+const no = document.getElementById('no');
+const result = document.getElementById('result');
+
+let scale = 1.0;
+let growing = true;
+const step = 0.06;      // how much to change per tick
+const minScale = 1.0;
+const maxScale = 2.6;   // max size the YES button will reach
+const disableThreshold = 1.28; // when YES is bigger than this, NO is disabled
+let animHandle = null;
+
+// Apply combined transform (translateX + scale) so the button keeps its layout offset.
+function updateYesTransform() {
+  // keep the original translateX(-115%) and scale on top of it
+  yes.style.transform = `translateX(-115%) scale(${scale})`;
+}
+
+// Start an interval animation loop
+function startGrowingLoop() {
+  if (animHandle) return;
+  animHandle = setInterval(() => {
+    if (growing) {
+      scale += step;
+      if (scale >= maxScale) growing = false;
+    } else {
+      scale -= step;
+      if (scale <= minScale + 0.05) growing = true;
+    }
+    updateYesTransform();
+
+    // When YES is large enough, prevent clicking NO (also give a visual cue)
+    if (scale > disableThreshold) {
+      no.style.pointerEvents = 'none';
+      no.style.opacity = '0.45';
+      no.setAttribute('aria-disabled','true');
+    } else {
+      no.style.pointerEvents = 'auto';
+      no.style.opacity = '1';
+      no.setAttribute('aria-disabled','false');
+    }
+  }, 90); // tick every 90ms for smooth growth
+}
+
+// Stop the animation loop
+function stopGrowingLoop() {
+  if (animHandle) {
+    clearInterval(animHandle);
+    animHandle = null;
+  }
+}
+
+// initialize
+updateYesTransform();
+startGrowingLoop();
+
+// Clicking YES reveals the result and stops the animation
+yes.addEventListener('click', () => {
+  stopGrowingLoop();
+  // ensure YES ends up at a friendly final size
+  scale = 1.18;
+  updateYesTransform();
+  arena.style.display = 'none';
+  result.style.display = 'block';
+});
+
+// Make NO not respond to clicks (safety): if someone manages to click it, give a tiny feedback
+no.addEventListener('click', (e) => {
+  if (no.style.pointerEvents === 'none') {
+    e.preventDefault();
+    // subtle "denied" feedback
+    no.animate([
+      { transform: 'translateX(15%) translateY(0)' },
+      { transform: 'translateX(15%) translateY(-6px)' },
+      { transform: 'translateX(15%) translateY(0)' }
+    ], { duration: 260, easing: 'ease-out' });
+  } else {
+    // If pointerEvents were enabled (YES is small), allow NO to behave normally.
+    // For this invitation we don't want a real "no", so we still show a playful message.
+    alert("Nice try — but this invitation only accepts YES. ❤️");
+  }
+});
+
+// Disable NO on touchstart as well if YES is large
+no.addEventListener('touchstart', (e) => {
+  if (no.style.pointerEvents === 'none') {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+</script>
+</body>
+</html>
